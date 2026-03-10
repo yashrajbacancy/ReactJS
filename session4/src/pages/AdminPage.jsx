@@ -1,0 +1,8 @@
+export default function AdminPage() {
+  return (
+    <>
+      <h1>Admin Dashboard</h1>
+      <p>Only admin can see this page.</p>
+    </>
+  );
+}
