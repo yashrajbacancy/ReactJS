@@ -1,41 +1,48 @@
-function validateField(field, value, values) {
+const validators = {
+  required: (value, rule) => {
+    if (Array.isArray(value)) return value.length > 0 || rule.message;
+    return (value !== "" && value !== null && value !== undefined) || rule.message;
+  },
+
+  minLength: (value, rule) =>
+    String(value).length >= rule.value || rule.message,
+
+  maxLength: (value, rule) =>
+    String(value).length <= rule.value || rule.message,
+
+  min: (value, rule) =>
+    Number(value) >= rule.minValue || rule.message,
+
+  max: (value, rule) =>
+    Number(value) <= rule.maxValue || rule.message,
+
+  pattern: (value, rule) =>
+    new RegExp(rule.value).test(value) || rule.message,
+
+  match: (value, rule, allValues) =>
+    value === allValues[rule.field] || rule.message,
+  
+  minDate: (value, rule) =>
+    !value || value >= rule.value || rule.message,
+
+  maxDate: (value, rule) =>
+    !value || value <= rule.value || rule.message,
+};
+
+function validateField(field, value, allValues = {}) {
   if (!field.validations) return "";
 
   for (const rule of field.validations) {
-    if (rule.type === "required") {
-      if (!value || value.length === 0) {
-        return rule.message || "This field is required";
-      }
+    const validator = validators[rule.type];
+
+    if (!validator) {
+      console.warn(`validateField: unknown rule type "${rule.type}"`);
+      continue;
     }
 
-    if (rule.type === "minLength") {
-      if (value.length < rule.value) {
-        return rule.message || `Minimum length ${rule.value}`;
-      }
-    }
+    const result = validator(value, rule, allValues);
 
-    if (rule.type === "match") {
-      if (value !== values[rule.field]) {
-        return rule.message || "Fields do not match";
-      }
-    }
-
-    if (rule.type === "min") {
-      if (Number(value) < rule.minValue) {
-        return rule.message || `Minimum value ${rule.minValue}`;
-      }
-    }
-    if (rule.type === "max") {
-      if (Number(value) > rule.maxValue) {
-        return rule.message || `Maximum value ${rule.maxValue}`;
-      }
-    }
-
-    if (rule.type === "pattern") {
-      if (!rule.value.test(value)) {
-        return rule.message || "Invalid format";
-      }
-    }
+    if (result !== true) return result;
   }
 
   return "";

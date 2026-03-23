@@ -1,4 +1,22 @@
-import TagsInput from "./TagsInput";
+import TextInput from "../components/TagComponents/TextInput ";
+import TagsInput from "../components/TagComponents/TagsInput";
+import CheckboxInput from "../components/TagComponents/CheckboxInput";
+import RadioInput from "../components/TagComponents/RadioInput";
+import SelectInput from "../components/TagComponents/SelectInput";
+import DateInput from "../components/TagComponents/DateInput";
+
+const fieldComponents = {
+  text: TextInput,
+  number: TextInput,
+  password: TextInput,
+  email: TextInput,
+  select: SelectInput,
+  checkbox: CheckboxInput,
+  radio: RadioInput,
+  tags: TagsInput,
+  date: DateInput,
+};
+
 export default function FieldRenderer({
   field,
   value,
@@ -7,76 +25,37 @@ export default function FieldRenderer({
   error,
   onBlur,
 }) {
-  const { type, name, label, placeholder, options, dependsOn } = field;
+  const { type, name, label, placeholder, options, dependsOn, required } =
+    field;
 
   let resolvedOptions = options;
-
   if (type === "select" && dependsOn) {
-    const parentValue = values[dependsOn];
+    const parentValue = values?.[dependsOn];
     resolvedOptions = options?.[parentValue] || [];
   }
+
+  const Component = fieldComponents[type];
+
+  if (!Component) {
+    console.warn(`FieldRenderer: unknown field type "${type}"`);
+    return null;
+  }
+
   return (
-    <div>
-      {label && <label htmlFor={name}>{label}</label>}
-      {type === "text" ||
-      type === "number" ||
-      type === "password" ||
-      type === "email" ? (
-        <input
-          id={name}
-          type={type}
-          name={name}
-          value={value}
-          placeholder={placeholder}
-          onChange={onChange}
-          onBlur={onBlur}
-        />
-      ) : type === "select" ? (
-        <select id={name} name={name} value={value} onChange={onChange}>
-          <option value="">Select {label}</option>
-
-          {resolvedOptions?.map((option) => (
-            <option key={option} value={option}>
-              {option}
-            </option>
-          ))}
-        </select>
-      ) : type === "checkbox" ? (
-        options?.map((option) => (
-          <label key={option}>
-            <input
-              type="checkbox"
-              name={name}
-              value={option}
-              checked={value?.includes(option)}
-              onChange={onChange}
-            />
-            {option}
-          </label>
-        ))
-      ) : type === "radio" ? (
-        options?.map((option) => (
-          <label key={option}>
-            <input
-              type="radio"
-              name={name}
-              value={option}
-              checked={value === option}
-              onChange={onChange}
-            />
-            {option}
-          </label>
-        ))
-      ) : type === "tags" ? (
-        <TagsInput
-          name={name}
-          value={value}
-          onChange={onChange}
-          placeholder={placeholder}
-        />
-      ) : null}
-
-      {error && <p style={{ color: "red" }}>{error}</p>}
+    <div style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
+      <Component
+        id={name}
+        type={type}
+        name={name}
+        label={label}
+        placeholder={placeholder}
+        value={value}
+        onChange={onChange}
+        onBlur={onBlur}
+        options={resolvedOptions}
+        error={error}
+        required={required}
+      />
     </div>
   );
 }

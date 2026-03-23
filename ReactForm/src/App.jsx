@@ -1,13 +1,11 @@
 import FormRenderer from "./Form/FormRenderer"
-import FormContextProvider from "./Form/FormContextProvider"
 import formConfig from "./Form/formConfig"
 import "./App.css"
+import ClassBasedForm from "./classBased/components/classBasedForm"
 function App() {
   return (
-    <FormContextProvider formConfig={formConfig.registrationForm}>
-      <FormRenderer />
-    </FormContextProvider>
+      <FormRenderer formConfig={formConfig.stressTestForm}  />
   )
-}
+} 
 
 export default App
