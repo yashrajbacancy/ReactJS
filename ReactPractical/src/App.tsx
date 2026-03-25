@@ -1,15 +1,8 @@
 import { useEffect, useState } from "react";
-import "./App.css";
-
-type Product = {
-  id: number;
-  title: string;
-  price: number;
-  rating: number;
-  stock: number;
-  category: string;
-  thumbnail: string;
-};
+import ProductCard from "./components/ProductCard";
+import CartCard from "./components/CartCard";
+import { useCart, type Product } from "./context/CartContext";
+import "./App.css"
 
 const LIMIT = 10;
 const BASEURL = `https://dummyjson.com/products`;
@@ -26,11 +19,14 @@ export default function App() {
   const [order, setOrder] = useState("asc");
 
   const [category, setCategory] = useState("");
-  const [categories, setCategories] = useState<string[]>([]);
+  const [categories, setCategories] = useState([]);
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const { cart, cartTotal } = useCart();
+
+  // 🔹 debounce
   useEffect(() => {
     const timer = setTimeout(() => {
       setDebouncedSearch(search);
@@ -60,26 +56,23 @@ export default function App() {
       }
 
       const res = await fetch(url);
-
-      if (!res.ok) throw new Error("Failed to fetch products");
+      if (!res.ok) throw new Error("Failed to fetch");
 
       const data = await res.json();
 
       setProducts(data.products);
       setTotal(data.total || data.products.length);
-    } catch (err: any) {
-      setError(err.message || "Something went wrong");
+    } catch (err) {
+      setError("Something went wrong");
     } finally {
       setLoading(false);
     }
   };
 
   const fetchCategories = async () => {
-    try {
-      const res = await fetch(`${BASEURL}/category-list`);
-      const data = await res.json();
-      setCategories(data);
-    } catch {}
+    const res = await fetch(`${BASEURL}/category-list`);
+    const data = await res.json();
+    setCategories(data);
   };
 
   useEffect(() => {
@@ -90,19 +83,22 @@ export default function App() {
     fetchCategories();
   }, []);
 
+  const totalItems = cart.reduce((acc, item) => acc + item.quantity, 0);
+
   return (
     <div className="container">
-      <h1>Products Page</h1>
+      <h1>Products</h1>
 
+      {/* 🔹 Controls */}
       <div className="controls">
         <input
-          placeholder="Search product..."
+          placeholder="Search..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
 
         <select onChange={(e) => setSortBy(e.target.value)}>
-          <option value="">Sort By</option>
+          <option value="">Sort</option>
           <option value="price">Price</option>
           <option value="rating">Rating</option>
         </select>
@@ -118,54 +114,56 @@ export default function App() {
             setPage(0);
           }}
         >
-          <option value="">All Categories</option>
-          {categories.map((cat) => (
-            <option key={cat} value={cat}>
-              {cat}
-            </option>
+          <option value="">All</option>
+          {categories.map((c) => (
+            <option key={c}>{c}</option>
           ))}
         </select>
+
+        <h3>Cart: {totalItems}</h3>
       </div>
 
-      {loading && <p className="status">Loading...</p>}
-      {error && <p className="status error">{error}</p>}
+      {/* 🔹 States */}
+      {loading && <p>Loading...</p>}
+      {error && <p>{error}</p>}
 
-      {!loading && !error && (
-        <div className="grid">
-          {products.map((p) => (
-            <div key={p.id} className="card">
-              <img src={p.thumbnail} alt={p.title} />
-              <h3>{p.title}</h3>
-              <p>Category: {p.category}</p>
-              <p>Price: ${p.price}</p>
-              <p>Rating: {p.rating}</p>
-              <p>Stock: {p.stock}</p>
-            </div>
-          ))}
-        </div>
+      {/* 🔹 Products */}
+      <div className="grid">
+        {products.map((p) => (
+          <ProductCard key={p.id} product={p} />
+        ))}
+      </div>
+
+      {/* 🔹 Pagination */}
+      <div className="pagination">
+        <button disabled={page === 0} onClick={() => setPage(p => p - 1)}>
+          Prev
+        </button>
+
+        <span>
+          Page {page + 1} / {Math.ceil(total / LIMIT)}
+        </span>
+
+        <button
+          disabled={(page + 1) * LIMIT >= total}
+          onClick={() => setPage(p => p + 1)}
+        >
+          Next
+        </button>
+      </div>
+
+      {/* 🔹 Cart */}
+      <h2>Cart</h2>
+
+      {cart.length === 0 ? (
+        <p>Empty</p>
+      ) : (
+        cart.map((item) => (
+          <CartCard key={item.id} item={item} />
+        ))
       )}
 
-      {!loading && !error && (
-        <div className="pagination">
-          <button
-            disabled={page === 0}
-            onClick={() => setPage((prev) => prev - 1)}
-          >
-            Prev
-          </button>
-
-          <span>
-            Page {page + 1} / {Math.ceil(total / LIMIT)}
-          </span>
-
-          <button
-            disabled={(page + 1) * LIMIT >= total}
-            onClick={() => setPage((prev) => prev + 1)}
-          >
-            Next
-          </button>
-        </div>
-      )}
+      <h3>Total: ₹{cartTotal}</h3>
     </div>
   );
 }
