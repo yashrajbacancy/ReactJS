@@ -1,0 +1,155 @@
+/* 🔹 Reset */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+
+/* 🔹 Container */
+.container {
+  max-width: 1200px;
+  margin: auto;
+  padding: 20px;
+}
+
+/* 🔹 Heading */
+h1 {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+/* 🔹 Controls */
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 20px;
+  justify-content: space-between;
+}
+
+.controls input,
+.controls select {
+  padding: 8px 10px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  min-width: 150px;
+}
+
+/* 🔹 Grid */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 20px;
+}
+
+/* 🔹 Product Card */
+.card {
+  border: 1px solid #e5e5e5;
+  border-radius: 10px;
+  padding: 12px;
+  text-align: center;
+  background: #fff;
+  transition: all 0.2s ease;
+}
+
+.card:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+  transform: translateY(-3px);
+}
+
+.card img {
+  width: 100%;
+  height: 160px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+.card h3 {
+  font-size: 16px;
+  margin: 10px 0;
+}
+
+.card p {
+  font-size: 14px;
+  margin: 4px 0;
+  color: #555;
+}
+
+/* 🔹 Buttons */
+button {
+  padding: 6px 10px;
+  border: none;
+  background: #007bff;
+  color: white;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+button:hover {
+  background: #0056b3;
+}
+
+button:disabled {
+  background: #ccc;
+  cursor: not-allowed;
+}
+
+/* 🔹 Quantity Controls */
+.qty {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.qty span {
+  min-width: 20px;
+  text-align: center;
+}
+
+/* 🔹 Pagination */
+.pagination {
+  margin: 20px 0;
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+  align-items: center;
+}
+
+/* 🔹 Cart Section */
+h2 {
+  margin-top: 30px;
+}
+
+/* 🔹 Cart Card */
+.cart-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #ddd;
+  padding: 10px 0;
+}
+
+.cart-card h4 {
+  font-size: 16px;
+}
+
+.cart-card div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* 🔹 Status */
+.status {
+  text-align: center;
+  margin: 20px 0;
+}
+
+.status.error {
+  color: red;
+}
+
