@@ -1,11 +1,14 @@
+import React from "react";
 import { useCart, type Product } from "../context/CartContext";
-type Props={
-    product:Product
-}
-export default function ProductCard({ product:product }:Props) {
-  const { cart, handleAddToCart, handleRemoveFromCart } = useCart();
+type Props = {
+  product: Product;
+  handleAddToCart: (product: Product) => void;
+  handleRemoveFromCart:(product:Product)=>void;
+  inCart: ReturnType<typeof useCart>["cart"][0] | undefined;
+};
 
-  const inCart = cart.find((item) => item.id === product.id);
+const ProductCard = React.memo(({ product, handleAddToCart, handleRemoveFromCart, inCart }: Props) => {
+    console.count(`ProductCard Rendered ${product.title }`);
 
   return (
     <div className="card">
@@ -22,10 +25,15 @@ export default function ProductCard({ product:product }:Props) {
           <button onClick={() => handleAddToCart(product)}>+</button>
         </div>
       ) : (
-        <button disabled={product.stock===0} onClick={() => handleAddToCart(product)}>
-          Add to Cart
-        </button>
-      )}
+      <button
+        disabled={product.stock === 0}
+        onClick={() => handleAddToCart(product)}
+      >
+        Add to Cart
+      </button>
+       )} 
     </div>
   );
-}
+});
+
+export default ProductCard;

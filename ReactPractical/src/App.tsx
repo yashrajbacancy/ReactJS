@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
-import ProductCard from "./components/ProductCard";
-import CartCard from "./components/CartCard";
 import { useCart, type Product } from "./context/CartContext";
-import "./App.css"
+import "./App.css";
+import Cart from "./pages/Cart";
+import ProductPage from "./pages/ProductPage";
 
 const LIMIT = 10;
 const BASEURL = `https://dummyjson.com/products`;
@@ -24,13 +24,12 @@ export default function App() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const { cart, cartTotal } = useCart();
+  const {  cart,setCart} = useCart();
 
   // 🔹 debounce
   useEffect(() => {
     const timer = setTimeout(() => {
       setDebouncedSearch(search);
-      setPage(0);
     }, 500);
 
     return () => clearTimeout(timer);
@@ -41,34 +40,38 @@ export default function App() {
       setLoading(true);
       setError(null);
 
-      let url = BASEURL;
+      const params = new URLSearchParams();
+      let base = BASEURL;
 
       if (debouncedSearch) {
-        url = `${BASEURL}/search?q=${debouncedSearch}`;
+        base = `${BASEURL}/search`;
+        params.set("q", debouncedSearch);
       } else if (category) {
-        url = `${BASEURL}/category/${category}`;
-      } else {
-        url = `${BASEURL}?limit=${LIMIT}&skip=${page * LIMIT}`;
+        base = `${BASEURL}/category/${category}`;
       }
 
+      params.set("limit", String(LIMIT));
+      params.set("skip", String(page * LIMIT));
+
       if (sortBy) {
-        url += `${url.includes("?") ? "&" : "?"}sortBy=${sortBy}&order=${order}`;
+        params.set("sortBy", sortBy);
+        params.set("order", order);
       }
+
+      const url = `${base}?${params.toString()}`;
 
       const res = await fetch(url);
       if (!res.ok) throw new Error("Failed to fetch");
 
       const data = await res.json();
-
       setProducts(data.products);
-      setTotal(data.total || data.products.length);
-    } catch (err) {
+      setTotal(data.total ?? data.products.length);
+    } catch {
       setError("Something went wrong");
     } finally {
       setLoading(false);
     }
   };
-
   const fetchCategories = async () => {
     const res = await fetch(`${BASEURL}/category-list`);
     const data = await res.json();
@@ -77,7 +80,7 @@ export default function App() {
 
   useEffect(() => {
     fetchProducts();
-  }, [page, debouncedSearch, sortBy, order, category]);
+  }, [page, sortBy, order, debouncedSearch, category]);
 
   useEffect(() => {
     fetchCategories();
@@ -94,7 +97,11 @@ export default function App() {
         <input
           placeholder="Search..."
           value={search}
-          onChange={(e) => setSearch(e.target.value)}
+          onChange={(e) => {
+            setSearch(e.target.value);
+            setCategory("");
+            setPage(0);
+          }}
         />
 
         <select onChange={(e) => setSortBy(e.target.value)}>
@@ -111,6 +118,8 @@ export default function App() {
         <select
           onChange={(e) => {
             setCategory(e.target.value);
+            setSearch("");
+            setDebouncedSearch("");
             setPage(0);
           }}
         >
@@ -121,6 +130,7 @@ export default function App() {
         </select>
 
         <h3>Cart: {totalItems}</h3>
+        <button onClick={() => setCart([])}>Clear Cart</button>
       </div>
 
       {/* 🔹 States */}
@@ -128,15 +138,11 @@ export default function App() {
       {error && <p>{error}</p>}
 
       {/* 🔹 Products */}
-      <div className="grid">
-        {products.map((p) => (
-          <ProductCard key={p.id} product={p} />
-        ))}
-      </div>
+      <ProductPage products={products} />
 
       {/* 🔹 Pagination */}
       <div className="pagination">
-        <button disabled={page === 0} onClick={() => setPage(p => p - 1)}>
+        <button disabled={page === 0} onClick={() => setPage((p) => p - 1)}>
           Prev
         </button>
 
@@ -146,24 +152,14 @@ export default function App() {
 
         <button
           disabled={(page + 1) * LIMIT >= total}
-          onClick={() => setPage(p => p + 1)}
+          onClick={() => setPage((p) => p + 1)}
         >
           Next
         </button>
       </div>
 
       {/* 🔹 Cart */}
-      <h2>Cart</h2>
-
-      {cart.length === 0 ? (
-        <p>Empty</p>
-      ) : (
-        cart.map((item) => (
-          <CartCard key={item.id} item={item} />
-        ))
-      )}
-
-      <h3>Total: ₹{cartTotal}</h3>
-    </div>
+      <Cart/>
+          </div>
   );
 }

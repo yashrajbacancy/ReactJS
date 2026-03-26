@@ -4,6 +4,7 @@ import {
   useState,
   useEffect,
   type ReactNode,
+  useCallback,
 } from "react";
 
 export type Product = {
@@ -25,6 +26,7 @@ type CartContextType = {
   handleAddToCart: (product: Product) => void;
   handleRemoveFromCart: (product: Product) => void;
   cartTotal: number;
+  setCart: React.Dispatch<React.SetStateAction<CartItem[]>>;
 };
 
 const CartContext = createContext<CartContextType | null>(null);
@@ -50,7 +52,7 @@ function useLocalStorage<T>(key: string, initialValue: T) {
 export function CartProvider({ children }: { children: ReactNode }) {
   const [cart, setCart] = useLocalStorage<CartItem[]>("cart", []);
 
-  const handleAddToCart = (product: Product) => {
+  const handleAddToCart = useCallback((product: Product) => {
     setCart((prev) => {
       const existing = prev.find((item) => item.id === product.id);
 
@@ -64,9 +66,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
       return [...prev, { ...product, quantity: 1 }];
     });
-  };
+  }, []);
 
-  const handleRemoveFromCart = (product: Product) => {
+  const handleRemoveFromCart = useCallback((product: Product) => {
     setCart((prev) => {
       const existing = prev.find((item) => item.id === product.id);
       if (!existing) return prev;
@@ -81,7 +83,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
       return prev.filter((item) => item.id !== product.id);
     });
-  };
+  }, []);
 
   // 🔹 memo-like optimization (no function call needed)
   const cartTotal = parseFloat(
@@ -90,7 +92,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   return (
     <CartContext.Provider
-      value={{ cart, handleAddToCart, handleRemoveFromCart, cartTotal }}
+      value={{ cart, handleAddToCart, handleRemoveFromCart, cartTotal ,setCart}}
     >
       {children}
     </CartContext.Provider>
