@@ -16,6 +16,7 @@ const initialState = {
   totalAmount: parsedCart ? parsedCart.totalAmount : 0,
   totalCount: parsedCart ? parsedCart.totalCount : 0,
 };
+localStorage.setItem("cart",JSON.stringify(initialState))
 
 // type ADD_TO_CART_Action={
 //   type:string,

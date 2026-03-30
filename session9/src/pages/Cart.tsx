@@ -5,7 +5,8 @@ import type { StateType } from "../redux/store";
 function Cart() {
   const cartItems = useSelector<StateType,CartItem[]>((store) => store.cart?store.cart.items:[]);
   const cartTotal = useSelector<StateType,number>((store) => store.cart?store.cart.totalAmount:0);
-
+  console.log(cartItems)
+console.log(cartTotal)
   return (
     <>
       {cartItems.map((p:CartItem) => (
